@@ -1,0 +1,57 @@
+import { WorkspaceTools } from './pages/WorkspaceTools.jsx';
+import { useCallback, useEffect, useState } from 'react';
+import { AuthProvider, useAuth } from './context/AuthContext.jsx';
+import { LoginPage } from './pages/LoginPage.jsx';
+import { BoardsPage } from './pages/BoardsPage.jsx';
+import { BoardDetailPage } from './pages/BoardDetailPage.jsx';
+import { AdminUsersPage } from './pages/AdminUsersPage.jsx';
+
+function RouterView() {
+  const { user, loading } = useAuth();
+  const [path, setPath] = useState(() => window.location.pathname || '/');
+
+  useEffect(() => {
+    const onPopState = () => setPath(window.location.pathname || '/');
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigate = useCallback((nextPath) => {
+    if (nextPath !== window.location.pathname) {
+      window.history.pushState({}, '', nextPath);
+      setPath(nextPath);
+    }
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center text-sm text-slate-400">
+        Memuat MKS Workspace...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <LoginPage />;
+  }
+
+  if (path === '/admin/users') {
+    return <AdminUsersPage onNavigate={navigate} />;
+  }
+
+  if (['/calendar','/invoice','/letter','/mou'].includes(path)) return <WorkspaceTools key={path} path={path} onNavigate={navigate} />;
+  const boardMatch = path.match(/^\/boards\/([^/]+)$/);
+  if (boardMatch) {
+    return <BoardDetailPage key={boardMatch[1]} boardId={boardMatch[1]} onNavigate={navigate} />;
+  }
+
+  return <BoardsPage onNavigate={navigate} />;
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <RouterView />
+    </AuthProvider>
+  );
+}

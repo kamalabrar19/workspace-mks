@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+:focus-visible { outline: 2px solid #38bdf8; outline-offset: 3px; }
+button { touch-action: manipulation; }
+[aria-roledescription="sortable"] { touch-action: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+}
+
+/* Custom subtle scrollbars for Kanban canvas and columns */
+.mks-scroll-x {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.35) rgba(15, 23, 42, 0.22);
+}
+.mks-scroll-x::-webkit-scrollbar {
+  height: 10px;
+}
+.mks-scroll-x::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.25);
+  border-radius: 9999px;
+}
+.mks-scroll-x::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.mks-scroll-x::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.6);
+  background-clip: content-box;
+}
+
+.mks-scroll-y {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+}
+.mks-scroll-y::-webkit-scrollbar {
+  width: 5px;
+}
+.mks-scroll-y::-webkit-scrollbar-track {
+  background: transparent;
+}
+.mks-scroll-y::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 9999px;
+}
+.mks-scroll-y::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.6);
+}
+
+/* Smooth UI micro-interaction transitions */
+@keyframes mksFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mksPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mksPopoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mksToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-mks-fade {
+  animation: mksFadeIn 160ms ease-out forwards;
+}
+
+.animate-mks-modal {
+  animation: mksPopIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-mks-popover {
+  animation: mksPopoverIn 150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-mks-toast {
+  animation: mksToastIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
