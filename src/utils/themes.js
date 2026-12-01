@@ -191,7 +191,8 @@ export function getChecklistSummary(checklists = []) {
       if (item.isCompleted) completed += 1;
     }
   }
-  return { total, completed, allDone: total > 0 && completed === total };
+  const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+  return { total, completed, pct, allDone: total > 0 && completed === total };
 }
 
 export function formatRelativeTime(isoString) {

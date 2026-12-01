@@ -51,7 +51,7 @@ test('Trello features persist, validate access, and broadcast every mutation', a
     const checklist = (await mutate(`/api/cards/${card.id}/checklists`, 'POST', { title: 'Release steps' }, 201)).checklist;
     const item = (await mutate(`/api/checklists/${checklist.id}/items`, 'POST', { text: 'Run tests' }, 201)).item;
     result = await mutate(`/api/checklist-items/${item.id}`, 'PATCH', { isCompleted: true });
-    assert.deepEqual(getChecklistSummary(result.card.checklists), { total: 1, completed: 1, allDone: true });
+    assert.deepEqual(getChecklistSummary(result.card.checklists), { total: 1, completed: 1, pct: 100, allDone: true });
     await mutate(`/api/checklists/${checklist.id}`, 'PATCH', { title: 'Verified release' });
     const comment = (await mutate(`/api/cards/${card.id}/comments`, 'POST', { content: 'Ready for review' }, 201, member)).comment;
     assert.equal((await api(`/api/comments/${comment.id}`, { method: 'PATCH', body: { content: 'Not mine' } })).status, 403);

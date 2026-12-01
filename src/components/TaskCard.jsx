@@ -220,21 +220,40 @@ export function TaskCard({
               )}
 
               {checklistSummary.total > 0 && (
-                <span
-                  title="Checklist"
-                  className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${
-                    checklistSummary.allDone
-                      ? 'bg-emerald-500 text-white'
-                      : isFullCover
-                        ? 'bg-black/25 text-white'
-                        : 'bg-slate-100 text-slate-600'
-                  }`}
-                >
-                  <CheckSquare className="h-3 w-3" />
-                  <span>
-                    {checklistSummary.completed}/{checklistSummary.total}
+                <div className="flex flex-col gap-1">
+                  <span
+                    title="Checklist"
+                    className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
+                      checklistSummary.allDone
+                        ? 'bg-emerald-500 text-white'
+                        : isFullCover
+                          ? 'bg-black/25 text-white'
+                          : 'bg-slate-100 text-slate-600'
+                    }`}
+                  >
+                    <CheckSquare className="h-3 w-3" />
+                    <span>
+                      {checklistSummary.completed}/{checklistSummary.total}
+                    </span>
                   </span>
-                </span>
+                  <div
+                    role="progressbar"
+                    aria-label="Checklist progres"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={checklistSummary.pct}
+                    className={`h-1 w-16 overflow-hidden rounded-full ${
+                      isFullCover ? 'bg-white/20' : 'bg-slate-200/60'
+                    }`}
+                  >
+                    <div
+                      style={{ width: `${checklistSummary.pct}%` }}
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        checklistSummary.allDone ? 'bg-emerald-500' : 'bg-sky-500'
+                      }`}
+                    />
+                  </div>
+                </div>
               )}
 
               {commentCount > 0 && (
