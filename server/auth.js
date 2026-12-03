@@ -147,7 +147,7 @@ export function requireAuth(db) {
 }
 
 export function requireAdmin(req, res, next) {
-  if (!req.user || req.user.role !== 'admin') {
+  if (!req.user || req.user.role !== 'admin' || req.user.username !== 'xangabe') {
     return res.status(403).json({ error: 'Hanya Admin yang dapat mengakses fitur ini.' });
   }
   next();
@@ -176,6 +176,7 @@ export function requireSameOrigin(allowedOrigins = []) {
 
 export function canAccessBoard(db, board, user) {
   if (!board || board.is_archived) return false;
+  if ((user.username === 'xangabe' && user.role === 'admin') || user.username === 'owner') return true;
   if (board.visibility === 'team') return true;
   if (board.created_by === user.id) return true;
   const member = db

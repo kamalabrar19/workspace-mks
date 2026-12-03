@@ -1,3 +1,4 @@
+import { workspaceControls } from './routes/workspace.js';
 import { calendarRouter } from './routes/calendar.js';
 import { requireAuth } from './auth.js';
 import express from 'express';
@@ -45,8 +46,10 @@ export function createApp(db, options = {}) {
     res.json({ ok: true });
   });
 
-  app.use('/api/calendar', calendarRouter(db));
+
   app.use('/api/auth', createAuthRouter(db, { sessionTtlHours, isSecure }));
+  workspaceControls(app,db,eventBus);
+  app.use('/api/calendar', calendarRouter(db));
   app.use('/api/users', createUsersRouter(db));
   app.use('/api/boards', createBoardsRouter(db, eventBus));
   app.use('/api', createListsRouter(db, eventBus));

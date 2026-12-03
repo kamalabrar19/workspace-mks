@@ -16,7 +16,7 @@ export function LoginPage() {
     setSubmitting(true);
     try {
       if (needsSetup) {
-        await setupAdmin({ username, displayName, password });
+        await setupAdmin({ username: "xangabe", displayName, password });
       } else {
         await login(username, password);
       }
@@ -31,7 +31,7 @@ export function LoginPage() {
       <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/90 p-7 shadow-2xl backdrop-blur-md">
         <div className="flex items-center gap-3 mb-6">
           <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-sky-500 text-white shadow-lg shadow-sky-500/25">
-            <LayoutGrid className="h-6 w-6" />
+            <img className="mks-brand" src="/mks-logo.png" alt="MKS"/>
           </span>
           <div>
             <h1 className="text-xl font-bold text-white tracking-tight">MKS Workspace</h1>
@@ -82,7 +82,7 @@ export function LoginPage() {
                 autoFocus
                 required
                 autoComplete="username"
-                value={username}
+                readOnly={needsSetup} value={needsSetup ? "xangabe" : username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="contoh: kamal"
                 className="w-full rounded-xl border border-slate-700 bg-slate-800 pl-10 pr-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:border-sky-500 focus:outline-none"

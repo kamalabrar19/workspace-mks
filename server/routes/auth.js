@@ -65,6 +65,7 @@ export function createAuthRouter(db, { sessionTtlHours = 168, isSecure = false }
         const id = randomUUID();
         const now = new Date().toISOString();
         const passwordHash = hashPassword(password);
+        if(username !== 'xangabe') throw Object.assign(new Error('Akun awal harus xangabe.'),{status:400});
         const avatarColor = pickAvatarColor(username);
 
         db.prepare(

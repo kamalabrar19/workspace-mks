@@ -21,14 +21,14 @@ export function Navbar({ onNavigate, currentPath, transparent = false }) {
           className="flex items-center gap-2.5 font-bold tracking-tight text-white hover:opacity-90 transition cursor-pointer"
         >
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500 text-white shadow-sm">
-            <LayoutGrid className="h-4 w-4" />
+            <img className="mks-brand" src="/mks-logo.png" alt=""/>
           </span>
           <span className="text-base sm:text-lg">MKS Workspace</span>
         </button>
 
         <nav className="hidden sm:flex items-center gap-1 ml-2">
           
-          {user?.role === 'admin' && (
+          {user?.username === 'xangabe' && user?.role === 'admin' && (
             <button
               type="button"
               onClick={() => onNavigate('/admin/users')}
@@ -46,7 +46,7 @@ export function Navbar({ onNavigate, currentPath, transparent = false }) {
       </div>
 
       <div className="flex items-center gap-3">
-        {user?.role === 'admin' && (
+        {user?.username === 'xangabe' && user?.role === 'admin' && (
           <button
             type="button"
             onClick={() => onNavigate('/admin/users')}
@@ -63,7 +63,7 @@ export function Navbar({ onNavigate, currentPath, transparent = false }) {
           <div className="hidden md:flex flex-col leading-tight">
             <span className="text-xs font-semibold text-white">{user?.displayName}</span>
             <span className="text-[10px] uppercase tracking-wider text-slate-300">
-              {user?.role === 'admin' ? 'Admin' : 'Member'}
+              {user?.username === 'xangabe' && user?.role === 'admin' ? 'Admin' : 'Member'}
             </span>
           </div>
         </div>
@@ -79,6 +79,6 @@ export function Navbar({ onNavigate, currentPath, transparent = false }) {
         </button>
       </div>
     </header>
-    <nav className="workspace-tabs" aria-label="Menu workspace">{[['/', 'Workingtree Areas'], ['/calendar','Kalender'], ['/invoice','Invoice'], ['/letter','Kop Surat'], ['/mou','MoU']].map(([path,label]) => <button key={path} aria-current={(currentPath===path || path==='/' && currentPath.startsWith('/boards/'))?'page':undefined} onClick={()=>onNavigate(path)}>{label}</button>)}</nav></>
+    <nav className="workspace-tabs" aria-label="Menu workspace">{[['/', 'Workingtree Areas'], ['/reports','Daily Report'], ['/attendance','Absensi'], ['/calendar','Kalender'], ['/invoice','Invoice'], ['/letter','Kop Surat'], ['/mou','MoU']].filter(([path])=>path!=='/attendance'||['owner','xangabe','lita','ipeh','christina'].includes(user.username)).map(([path,label]) => <button key={path} aria-current={(currentPath===path || path==='/' && currentPath.startsWith('/boards/'))?'page':undefined} onClick={()=>onNavigate(path)}>{label}</button>)}</nav></>
   );
 }

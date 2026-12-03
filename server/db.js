@@ -238,6 +238,14 @@ export function createDatabase(dbPath = './data/mks-board.db') {
   `);
 
   runIdempotentMigrations(db);
+  withTransaction(db, () => {
+    db.exec(`CREATE TABLE IF NOT EXISTS card_report_entries(id TEXT PRIMARY KEY,card_id TEXT NOT NULL,user_id TEXT NOT NULL REFERENCES users(id),day TEXT NOT NULL,title TEXT NOT NULL,summary TEXT NOT NULL,source TEXT NOT NULL,UNIQUE(card_id,user_id,day));
+      CREATE INDEX IF NOT EXISTS idx_report_entry_day ON card_report_entries(user_id,day)`);
+    if (db.prepare('PRAGMA table_info(lists)').all().some(c=>c.name==='stage')) return;
+    db.exec("ALTER TABLE lists ADD COLUMN stage TEXT; UPDATE lists SET stage=lower(trim(title)) WHERE lower(trim(title)) IN ('to do','in progress','done','daily report')");
+    const templates=db.prepare("SELECT board_id FROM lists WHERE is_archived=0 GROUP BY board_id HAVING count(DISTINCT CASE WHEN stage IN ('to do','in progress','done') THEN stage END)=3 AND sum(CASE WHEN stage='daily report' THEN 1 ELSE 0 END)=0").all();
+    for(const {board_id} of templates)db.prepare("INSERT INTO lists(id, board_id,title,position,created_at,stage) SELECT ?,?,'Daily Report',max(position)+1000,?,'daily report' FROM lists WHERE board_id=?").run(randomUUID(),board_id,new Date().toISOString(),board_id);
+  });
 
   return db;
 }

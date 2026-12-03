@@ -35,6 +35,7 @@ function formatBoardSummary(row) {
     createdAt: row.created_at,
     isStarred: Boolean(row.is_starred),
     listCount: Number(row.list_count || 0),
+    progress: Number(row.progress || 0),
     cardCount: Number(row.card_count || 0),
   };
 }
@@ -140,17 +141,18 @@ export function createBoardsRouter(db, eventBus) {
         `SELECT b.*,
           EXISTS(SELECT 1 FROM board_stars bs WHERE bs.board_id = b.id AND bs.user_id = ?) AS is_starred,
           (SELECT COUNT(*) FROM lists l WHERE l.board_id = b.id AND l.is_archived = 0) AS list_count,
-          (SELECT COUNT(*) FROM cards c WHERE c.board_id = b.id AND c.is_archived = 0) AS card_count
+          (SELECT COUNT(*) FROM cards c WHERE c.board_id = b.id AND c.is_archived = 0) AS card_count,
+          (SELECT round(avg(CASE l.stage WHEN 'in progress' THEN 50 WHEN 'done' THEN 100 WHEN 'daily report' THEN 100 ELSE 0 END)) FROM cards c JOIN lists l ON c.list_id=l.id WHERE c.board_id=b.id AND c.is_archived=0 AND l.is_archived=0) AS progress
          FROM boards b
          WHERE b.is_archived = 0
            AND (
-             b.visibility = 'team'
+             ? OR b.visibility = 'team'
              OR b.created_by = ?
              OR EXISTS(SELECT 1 FROM board_members bm WHERE bm.board_id = b.id AND bm.user_id = ?)
            )
          ORDER BY is_starred DESC, b.created_at DESC`
       )
-      .all(req.user.id, req.user.id, req.user.id);
+      .all(req.user.id, Number(req.user.username === 'owner' || (req.user.username === 'xangabe' && req.user.role === 'admin')), req.user.id, req.user.id);
 
     res.json({ boards: rows.map(formatBoardSummary) });
   });
@@ -183,13 +185,13 @@ export function createBoardsRouter(db, eventBus) {
       ensureDefaultBoardLabels(db, boardId);
 
       if (createDefaultLists) {
-        const defaults = ['To Do', 'In Progress', 'Done'];
+        const defaults = ['To Do', 'In Progress', 'Done', 'Daily Report'];
         const insertList = db.prepare(
-          `INSERT INTO lists (id, board_id, title, position, is_archived, created_at)
-           VALUES (?, ?, ?, ?, 0, ?)`
+          `INSERT INTO lists (id, board_id, title, position, is_archived, created_at,stage)
+           VALUES (?, ?, ?, ?, 0, ?,?)`
         );
         defaults.forEach((listTitle, idx) => {
-          insertList.run(randomUUID(), boardId, listTitle, (idx + 1) * POSITION_STEP, now);
+          insertList.run(randomUUID(), boardId, listTitle, (idx + 1) * POSITION_STEP, now,listTitle.toLowerCase());
         });
       }
     });

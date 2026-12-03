@@ -89,7 +89,7 @@ export function AdminUsersPage({ onNavigate }) {
     }
   }
 
-  if (currentUser?.role !== 'admin') {
+  if (currentUser?.username !== 'xangabe' || currentUser?.role !== 'admin') {
     return (
       <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
         <Navbar onNavigate={onNavigate} currentPath="/admin/users" />
@@ -217,7 +217,7 @@ export function AdminUsersPage({ onNavigate }) {
                           )}
                         </div>
                         <div className="text-xs text-slate-400">
-                          @{member.username} · Role: <span className="text-slate-200">{member.role}</span>
+                          <button type="button" className="underline mr-2" onClick={async()=>{const roles=window.prompt('Peran kerja untuk '+member.displayName+' (pisahkan dengan koma)');if(roles===null)return;try{const r=await fetch('/api/team/profiles/'+member.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({roles})});if(!r.ok)throw Error();window.alert('Peran kerja tersimpan.')}catch{window.alert('Gagal menyimpan peran kerja.')}}}>Atur peran kerja</button>@{member.username} · Role: <span className="text-slate-200">{member.role}</span>
                         </div>
                       </div>
                     </div>

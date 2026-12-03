@@ -24,7 +24,7 @@ test('first-run admin setup, duplicate setup rejection, login, and role protecti
 
     const setupRes = await adminApi('/api/auth/setup', {
       method: 'POST',
-      body: { username: 'kamal', displayName: 'Kamal MKS', password: 'password123' },
+      body: { username: 'xangabe', displayName: 'Kamal MKS', password: 'password123' },
     });
     assert.equal(setupRes.status, 201);
     assert.equal(setupRes.data.user.role, 'admin');

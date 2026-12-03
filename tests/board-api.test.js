@@ -13,7 +13,7 @@ test('boards, lists, cards, drag-drop moves, assignees, and private visibility',
 
     await adminApi('/api/auth/setup', {
       method: 'POST',
-      body: { username: 'admin', displayName: 'Admin MKS', password: 'password123' },
+      body: { username: 'xangabe', displayName: 'Admin MKS', password: 'password123' },
     });
 
     const memberRes = await adminApi('/api/users', {
@@ -39,7 +39,7 @@ test('boards, lists, cards, drag-drop moves, assignees, and private visibility',
     });
     assert.equal(boardRes.status, 201);
     const boardId = boardRes.data.board.id;
-    assert.equal(boardRes.data.lists.length, 3);
+    assert.equal(boardRes.data.lists.length, 4);
     const [todoList, progressList, doneList] = boardRes.data.lists;
 
     // Member can access team board and add cards
@@ -81,7 +81,7 @@ test('boards, lists, cards, drag-drop moves, assignees, and private visibility',
     const detail = await memberApi(`/api/boards/${boardId}`);
     assert.deepEqual(
       detail.data.lists.map((l) => l.title),
-      ['Done', 'To Do', 'In Progress']
+      ['Done', 'To Do', 'In Progress', 'Daily Report']
     );
 
     // Create a private board by admin -> member cannot see until added

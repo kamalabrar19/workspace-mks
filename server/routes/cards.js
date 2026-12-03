@@ -1,3 +1,4 @@
+import { finishSummary } from '../cardSummary.js';
 import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
 import { withTransaction } from '../db.js';
@@ -286,6 +287,7 @@ export function createCardsRouter(db, eventBus) {
     }
 
     const now = new Date().toISOString();
+    let job;
     const updated = withTransaction(db, () => {
       const others = db
         .prepare(
@@ -313,6 +315,15 @@ export function createCardsRouter(db, eventBus) {
         ).run(targetList.id, position, now, card.id);
       }
 
+      if (targetList.stage==='daily report' && targetList.id!==card.list_id) {
+        const id=randomUUID();
+        const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date());
+        const checks=formatCardDetail(db,card).checklists.flatMap(cl=>cl.items.map(i=>({text:i.text,done:i.isCompleted}))).slice(0,80);
+        const data={title:card.title,description:card.description.slice(0,5000),checklist:checks};
+        const fallback=[card.title,data.description.slice(0,350),checks.length?checks.filter(i=>i.done).length+'/'+checks.length+' item checklist selesai.':''].filter(Boolean).join(' — ');
+        const inserted=db.prepare("INSERT INTO card_report_entries VALUES(?,?,?,?,?,?,'Ringkasan lokal') ON CONFLICT(card_id,user_id,day) DO NOTHING").run(id,card.id,req.user.id,day,card.title,fallback);
+        if(inserted.changes)job={id,data};
+      }
       if (targetList.id !== card.list_id) {
         recordActivity(db, {
           boardId: board.id,
@@ -325,6 +336,7 @@ export function createCardsRouter(db, eventBus) {
       return db.prepare('SELECT * FROM cards WHERE id = ?').get(card.id);
     });
 
+    if(job)void finishSummary(db,job.id,job.data);
     eventBus.broadcastBoardUpdate(board.id, {
       type: 'card_moved',
       cardId: card.id,

@@ -34,6 +34,7 @@ function BoardTile({ board, onOpen, onToggleStar }) {
         </button>
       </div>
 
+      <div className="text-xs text-white"><div className="flex justify-between"><span>Progres pekerjaan</span><span>{board.progress||0}%</span></div><progress className="w-full h-1.5 accent-white" aria-label="Progres pekerjaan" value={board.progress||0} max="100"/></div>
       <div className="flex items-center justify-between text-xs text-white/85">
         <span className="inline-flex items-center gap-1 rounded-md bg-black/25 px-2 py-0.5 font-medium backdrop-blur-xs">
           {board.visibility === 'private' ? (

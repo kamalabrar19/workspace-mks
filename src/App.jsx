@@ -1,3 +1,5 @@
+import { Attendance } from './pages/Attendance.jsx';
+import { ReportsPage } from './pages/ReportsPage.jsx';
 import { WorkspaceTools } from './pages/WorkspaceTools.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
@@ -35,6 +37,8 @@ function RouterView() {
     return <LoginPage />;
   }
 
+  if (path === '/attendance') return <Attendance onNavigate={navigate}/>;
+  if (path === '/reports') return <ReportsPage onNavigate={navigate}/>;
   if (path === '/admin/users') {
     return <AdminUsersPage onNavigate={navigate} />;
   }

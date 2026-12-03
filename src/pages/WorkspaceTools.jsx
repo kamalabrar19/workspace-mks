@@ -45,7 +45,7 @@ function Calendar(){
 }
 
 function Documents({invoice,mou}){
- const [fields,setFields]=useState({number:'',date:dateKey(new Date()),recipient:'',subject:'',body:'',signer:'Christina',attachment:'',due:'',scope:'',period:'',partnerSigner:'',responsibility:''}),[rows,setRows]=useState([{name:'',qty:1,price:0}]),[logo,setLogo]=useState('/mks-mark.svg');
+ const [fields,setFields]=useState({number:'',date:dateKey(new Date()),recipient:'',subject:'',body:'',signer:'Christina',attachment:'',due:'',scope:'',period:'',partnerSigner:'',responsibility:''}),[rows,setRows]=useState([{name:'',qty:1,price:0}]),[logo,setLogo]=useState('/mks-logo.png');
  const set=(key,value)=>setFields(old=>({...old,[key]:value}));
  const field=(key,label,type='text')=><label>{label}<input required value={fields[key]} type={type} onChange={e=>set(key,e.target.value)}/></label>;
  const edit=(i,key,value)=>setRows(rows.map((row,k)=>k===i?{...row,[key]:value}:row));

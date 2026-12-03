@@ -13,7 +13,7 @@ test('Trello features persist, validate access, and broadcast every mutation', a
   try {
     const api = createClient(srv.app);
     const member = createClient(srv.app);
-    await api('/api/auth/setup', { method: 'POST', body: { username: 'admin', displayName: 'Admin', password: 'password123' } });
+    await api('/api/auth/setup', { method: 'POST', body: { username: 'xangabe', displayName: 'Admin', password: 'password123' } });
     await api('/api/users', { method: 'POST', body: { username: 'member', displayName: 'Member', password: 'password123', role: 'member' } });
     await member('/api/auth/login', { method: 'POST', body: { username: 'member', password: 'password123' } });
     const board = (await api('/api/boards', { method: 'POST', body: { title: 'Launch', visibility: 'team' } })).data;
@@ -91,7 +91,7 @@ test('migrations preserve existing data and remain idempotent on reopen', () => 
   let db;
   try {
     db = createDatabase(path);
-    db.exec("INSERT INTO users VALUES ('u', 'user', 'User', 'hash', 'admin', '#fff', 1, '2026-01-01'); INSERT INTO boards VALUES ('b', 'Original', 'ocean', 'team', 'u', 0, '2026-01-01'); INSERT INTO lists VALUES ('l', 'b', 'Todo', 1000, 0, '2026-01-01'); INSERT INTO cards (id,list_id,board_id,title,position,created_by,created_at,updated_at) VALUES ('c','l','b','Keep me',1000,'u','2026-01-01','2026-01-01');");
+    db.exec("INSERT INTO users VALUES ('u', 'user', 'User', 'hash', 'admin', '#fff', 1, '2026-01-01'); INSERT INTO boards VALUES ('b', 'Original', 'ocean', 'team', 'u', 0, '2026-01-01'); INSERT INTO lists(id,board_id,title,position,is_archived,created_at) VALUES ('l', 'b', 'Todo', 1000, 0, '2026-01-01'); INSERT INTO cards (id,list_id,board_id,title,position,created_by,created_at,updated_at) VALUES ('c','l','b','Keep me',1000,'u','2026-01-01','2026-01-01');");
     for (const column of ['cover_color', 'cover_mode', 'due_date', 'due_completed']) db.exec(`ALTER TABLE cards DROP COLUMN ${column}`);
     db.close();
     db = createDatabase(path);
