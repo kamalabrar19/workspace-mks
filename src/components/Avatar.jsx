@@ -12,7 +12,7 @@ export function Avatar({ user, size = 'sm', className = '' }) {
   return (
     <span
       title={`${user.displayName} (@${user.username})`}
-      style={{ backgroundColor: user.avatarColor || '#2563eb' }}
+      style={{ color: '#fff', backgroundColor: user.avatarColor || '#2563eb' }}
       className={`inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white ring-2 ring-white/20 select-none ${sizeClass} ${className}`}
     >
       {getInitials(user.displayName)}

@@ -55,6 +55,7 @@ export function CreateBoardModal({ onClose, onCreated }) {
         </div>
 
         <div
+          data-fixed-colors
           className={`mb-5 h-24 rounded-xl p-4 flex items-end shadow-inner ${BOARD_THEMES[background].gradient}`}
         >
           <span className="font-bold text-white text-lg drop-shadow truncate">
@@ -144,7 +145,7 @@ export function CreateBoardModal({ onClose, onCreated }) {
               onChange={(e) => setCreateDefaultLists(e.target.checked)}
               className="h-4 w-4 rounded border-slate-600 bg-slate-800 text-sky-500 focus:ring-sky-500"
             />
-            Buat list awal otomatis (To Do, In Progress, Done)
+            Buat kolom awal (TO DO, ON PROGRESS, FOR REVIEW, COMPLETED)
           </label>
 
           {error && (

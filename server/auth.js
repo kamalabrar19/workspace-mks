@@ -87,6 +87,7 @@ export function formatPublicUser(row) {
     avatarColor: row.avatar_color,
     isActive: Boolean(row.is_active),
     createdAt: row.created_at,
+    uiTheme: row.ui_theme || 'atelier',
     canAccessCompanyMgmt: row.username === 'owner' || (row.username === 'xangabe' && row.role === 'admin') || Boolean(row.can_access_company_mgmt),
   };
 }
@@ -99,7 +100,7 @@ export function getUserFromRequest(db, req) {
   const tokenHash = hashToken(token);
   const row = db
     .prepare(
-      `SELECT u.id, u.username, u.display_name, u.role, u.avatar_color, u.is_active, u.created_at, u.can_access_company_mgmt, s.expires_at
+      `SELECT u.id, u.username, u.display_name, u.role, u.avatar_color, u.is_active, u.created_at, u.can_access_company_mgmt, u.ui_theme, s.expires_at
        FROM sessions s
        JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = ?`

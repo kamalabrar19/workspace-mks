@@ -248,6 +248,7 @@ export function createDatabase(dbPath = './data/mks-board.db') {
   });
 
   withTransaction(db, () => {
+    ensureColumn(db, 'users', 'ui_theme', "TEXT NOT NULL DEFAULT 'atelier'");
     ensureColumn(db, 'users', 'can_access_company_mgmt', 'INTEGER NOT NULL DEFAULT 0');
     const hasTrigger = db.prepare('PRAGMA table_info(lists)').all().some(c => c.name === 'is_report_trigger');
     ensureColumn(db, 'lists', 'is_report_trigger', 'INTEGER NOT NULL DEFAULT 0');

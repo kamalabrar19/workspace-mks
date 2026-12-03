@@ -88,7 +88,8 @@ export function TaskCard({
         else listeners?.onKeyDown?.(event);
       }}
       onClick={() => onOpen?.(card)}
-      className={`group relative rounded-xl transition-all cursor-pointer select-none overflow-visible ${
+      data-fixed-colors={isFullCover || undefined}
+      className={`mks-task-card group relative rounded-xl transition-all cursor-pointer select-none overflow-visible ${
         isFullCover
           ? `${coverInfo.className} ${
               fullCoverTextDark ? 'text-slate-950' : 'text-white'
@@ -103,6 +104,7 @@ export function TaskCard({
       {/* Half-Cover Banner */}
       {isHalfCover && (
         <div
+          data-fixed-colors
           style={coverInfo.style}
           className={`h-8 w-full rounded-t-[11px] ${coverInfo.className}`}
         />

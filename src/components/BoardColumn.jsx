@@ -86,7 +86,7 @@ export function BoardColumn({
     <div
       ref={setNodeRef}
       style={style}
-      className={`flex max-h-full w-76 shrink-0 flex-col rounded-2xl bg-slate-100/95 text-slate-800 shadow-lg backdrop-blur-xs border border-white/60 transition-opacity ${
+      className={`mks-board-column flex max-h-full w-76 shrink-0 flex-col rounded-2xl bg-slate-100/95 text-slate-800 shadow-lg backdrop-blur-xs border border-white/60 transition-opacity ${
         isDragging ? 'opacity-40 ring-2 ring-dashed ring-white/70' : ''
       } ${isOverlay ? 'rotate-1 scale-[1.02] shadow-2xl ring-2 ring-sky-400' : ''}`}
     >

@@ -334,7 +334,7 @@ export function CardModal({
         {/* Optional Card Cover Banner */}
         {coverInfo && (
           <div
-            style={coverInfo.style}
+            data-fixed-colors style={coverInfo.style}
             className={`relative h-24 w-full ${coverInfo.className} flex items-end justify-between p-4`}
           >
             <span className="rounded-lg bg-black/35 backdrop-blur-xs px-2.5 py-1 text-[11px] font-semibold text-white">

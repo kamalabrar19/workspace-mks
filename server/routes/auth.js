@@ -1,3 +1,5 @@
+import { WORKSPACE_THEMES } from '../../shared/workspaceThemes.js';
+import { broadcastBoardUpdate } from '../events.js';
 import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
 import { withTransaction } from '../db.js';
@@ -26,6 +28,14 @@ export function isValidUsername(username) {
 
 export function createAuthRouter(db, { sessionTtlHours = 168, isSecure = false } = {}) {
   const router = Router();
+
+  router.patch('/preferences', requireAuth(db), (req, res) => {
+    const uiTheme = req.body?.uiTheme;
+    if (!WORKSPACE_THEMES.some(theme => theme.id === uiTheme)) return res.status(400).json({ error: 'Pilih salah satu dari lima tema workspace.' });
+    db.prepare('UPDATE users SET ui_theme=? WHERE id=?').run(uiTheme, req.user.id);
+    broadcastBoardUpdate('workspace', { type: 'preferences_changed' });
+    res.json({ user: formatPublicUser(db.prepare('SELECT * FROM users WHERE id=?').get(req.user.id)) });
+  });
 
   router.get('/status', (req, res) => {
     const { count } = db.prepare('SELECT COUNT(*) AS count FROM users').get();

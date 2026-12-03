@@ -80,7 +80,7 @@ export function BoardTableView({
                       <div className="flex items-center gap-2.5">
                         {coverInfo ? (
                           <span
-                            style={coverInfo.style}
+                            data-fixed-colors style={coverInfo.style}
                             className={`h-6 w-2 rounded-full shrink-0 ${coverInfo.className}`}
                           />
                         ) : (

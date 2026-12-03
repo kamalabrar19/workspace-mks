@@ -1,3 +1,4 @@
+import { ThemeProvider } from './context/ThemeContext.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { CompanyPage } from './pages/CompanyPage.jsx';
 import { Attendance } from './pages/Attendance.jsx';
@@ -59,7 +60,7 @@ function RouterView() {
 export default function App() {
   return (
     <AuthProvider>
-      <RouterView />
+      <ThemeProvider><RouterView /></ThemeProvider>
     </AuthProvider>
   );
 }

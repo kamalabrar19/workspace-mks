@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { api } from '../api/client.js';
+import { api, request } from '../api/client.js';
 
 const AuthContext = createContext(null);
 
@@ -55,6 +55,12 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
+  const updatePreferences = useCallback(async (body) => {
+    const data = await request('/api/auth/preferences', { method: 'PATCH', body });
+    setUser(data.user);
+    return data.user;
+  }, []);
+
   const logout = useCallback(async () => {
     await api.auth.logout();
     setUser(null);
@@ -71,6 +77,7 @@ export function AuthProvider({ children }) {
         setupAdmin,
         logout,
         refreshAuth,
+        updatePreferences,
       }}
     >
       {children}
