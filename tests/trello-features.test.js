@@ -91,7 +91,7 @@ test('migrations preserve existing data and remain idempotent on reopen', () => 
   let db;
   try {
     db = createDatabase(path);
-    db.exec("INSERT INTO users VALUES ('u', 'user', 'User', 'hash', 'admin', '#fff', 1, '2026-01-01'); INSERT INTO boards VALUES ('b', 'Original', 'ocean', 'team', 'u', 0, '2026-01-01'); INSERT INTO lists(id,board_id,title,position,is_archived,created_at) VALUES ('l', 'b', 'Todo', 1000, 0, '2026-01-01'); INSERT INTO cards (id,list_id,board_id,title,position,created_by,created_at,updated_at) VALUES ('c','l','b','Keep me',1000,'u','2026-01-01','2026-01-01');");
+    db.exec("INSERT INTO users(id,username,display_name,password_hash,role,avatar_color,is_active,created_at) VALUES ('u', 'user', 'User', 'hash', 'admin', '#fff', 1, '2026-01-01'); INSERT INTO boards VALUES ('b', 'Original', 'ocean', 'team', 'u', 0, '2026-01-01'); INSERT INTO lists(id,board_id,title,position,is_archived,created_at) VALUES ('l', 'b', 'Todo', 1000, 0, '2026-01-01'); INSERT INTO cards (id,list_id,board_id,title,position,created_by,created_at,updated_at) VALUES ('c','l','b','Keep me',1000,'u','2026-01-01','2026-01-01');");
     for (const column of ['cover_color', 'cover_mode', 'due_date', 'due_completed']) db.exec(`ALTER TABLE cards DROP COLUMN ${column}`);
     db.close();
     db = createDatabase(path);

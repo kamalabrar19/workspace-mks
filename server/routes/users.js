@@ -1,3 +1,4 @@
+import { broadcastBoardUpdate } from '../events.js';
 import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
 import {
@@ -55,6 +56,7 @@ export function createUsersRouter(db) {
        VALUES (?, ?, ?, ?, ?, ?, 1, ?)`
     ).run(id, username, displayName, passwordHash, role, avatarColor, now);
 
+    broadcastBoardUpdate('workspace', { type: 'users_changed' });
     const created = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
     res.status(201).json({ user: formatPublicUser(created) });
   });
@@ -69,6 +71,12 @@ export function createUsersRouter(db) {
     const updates = [];
     const params = [];
     let revokeSessions = false;
+
+    if (req.body?.canAccessCompanyMgmt !== undefined) {
+      if (typeof req.body.canAccessCompanyMgmt !== 'boolean') return res.status(400).json({ error: 'Izin harus boolean.' });
+      updates.push('can_access_company_mgmt = ?');
+      params.push(Number(req.body.canAccessCompanyMgmt));
+    }
 
     if (req.body?.displayName !== undefined) {
       const displayName = String(req.body.displayName).trim();
@@ -119,6 +127,7 @@ export function createUsersRouter(db) {
       db.prepare('DELETE FROM sessions WHERE user_id = ?').run(id);
     }
 
+    broadcastBoardUpdate('workspace', { type: 'permissions_changed' });
     const updated = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
     res.json({ user: formatPublicUser(updated) });
   });

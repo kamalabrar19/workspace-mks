@@ -9,6 +9,8 @@ export function BoardColumn({
   cards,
   onAddCard,
   onRenameList,
+  onToggleReportTrigger,
+  readOnly = false,
   onArchiveList,
   onOpenCard,
   onToggleDueCompleted,
@@ -47,7 +49,7 @@ export function BoardColumn({
       type: 'list',
       list,
     },
-    disabled: isOverlay || dragDisabled,
+    disabled: isOverlay || dragDisabled || readOnly,
   });
 
   const style = isOverlay
@@ -121,6 +123,7 @@ export function BoardColumn({
           <button
             type="button"
             onClick={() => {
+              if (readOnly) return;
               setTitleDraft(list.title);
               setEditingTitle(true);
             }}
@@ -131,7 +134,7 @@ export function BoardColumn({
         )}
 
         <span className="rounded-full bg-slate-200/90 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
-          {cards.length}
+          {list.isReportTrigger ? 'Laporan · ' : ''}{cards.length}
         </span>
 
         <div className="relative">
@@ -143,10 +146,11 @@ export function BoardColumn({
           >
             <MoreHorizontal className="h-4 w-4" />
           </button>
-          {menuOpen && (
+          {!readOnly && menuOpen && (
             <>
               <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
               <div className="absolute right-0 top-8 z-20 w-44 rounded-xl border border-slate-200 bg-white py-1 shadow-xl animate-mks-popover">
+                <button type="button" className="w-full px-3 py-2 text-left text-xs text-sky-700 hover:bg-sky-50" onClick={() => { setMenuOpen(false); onToggleReportTrigger?.(list.id, !list.isReportTrigger); }}>{list.isReportTrigger ? 'Nonaktifkan' : 'Aktifkan'} pemicu Daily Report</button>
                 <button
                   type="button"
                   onClick={() => {
@@ -175,7 +179,7 @@ export function BoardColumn({
               onToggleDueCompleted={onToggleDueCompleted}
               showLabelText={showLabelText}
               onToggleLabelDisplay={onToggleLabelDisplay}
-              dragDisabled={dragDisabled || isOverlay}
+              dragDisabled={dragDisabled || isOverlay || readOnly}
             />
           ))}
         </SortableContext>
@@ -187,7 +191,7 @@ export function BoardColumn({
       </div>
 
       {/* Add Card Footer */}
-      <div className="p-2.5 pt-1.5">
+      <div className="p-2.5 pt-1.5" hidden={readOnly}>
         {addingCard ? (
           <form onSubmit={handleCreateCard} className="space-y-2 animate-mks-popover">
             <textarea

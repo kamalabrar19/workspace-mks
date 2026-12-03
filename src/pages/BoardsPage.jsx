@@ -76,6 +76,11 @@ export function BoardsPage({ onNavigate }) {
 
   useEffect(() => {
     loadBoards();
+    const events = new EventSource('/api/home/events');
+    const refresh = () => api.boards.list().then(data => setBoards(data.boards || [])).catch(err => setError(err.message));
+    events.addEventListener('board_update', refresh);
+    events.addEventListener('connected', refresh);
+    return () => events.close();
   }, [loadBoards]);
 
   async function handleToggleStar(boardId) {
@@ -93,7 +98,7 @@ export function BoardsPage({ onNavigate }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
-      <Navbar onNavigate={onNavigate} currentPath="/" />
+      <Navbar onNavigate={onNavigate} currentPath="/boards" />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 py-8 space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-4">

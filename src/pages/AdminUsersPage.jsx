@@ -98,7 +98,7 @@ export function AdminUsersPage({ onNavigate }) {
             <p className="text-sm text-slate-300 mb-4">Halaman ini khusus untuk Admin MKS.</p>
             <button
               type="button"
-              onClick={() => onNavigate('/')}
+              onClick={() => onNavigate('/boards')}
               className="rounded-xl bg-sky-500 px-4 py-2 text-sm font-semibold text-white cursor-pointer"
             >
               Kembali ke Boards
@@ -222,7 +222,12 @@ export function AdminUsersPage({ onNavigate }) {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="flex items-center gap-2 text-xs">
+                        <input type="checkbox" aria-label={`Izin Company Management ${member.displayName}`} checked={member.canAccessCompanyMgmt} disabled={member.username === 'owner' || (member.username === 'xangabe' && member.role === 'admin')} onChange={async e => {
+                          try { const data = await api.users.update(member.id, { canAccessCompanyMgmt: e.target.checked }); setUsers(prev => prev.map(u => u.id === member.id ? data.user : u)); } catch (err) { setError(err.message); }
+                        }} /> Company Management
+                      </label>
                       <button
                         type="button"
                         disabled={isSelf}

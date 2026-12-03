@@ -5,7 +5,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, options = {}) {
+export async function request(path, options = {}) {
   const { method = 'GET', body } = options;
   const headers = {};
   if (body !== undefined) {

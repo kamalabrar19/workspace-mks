@@ -247,6 +247,29 @@ export function createDatabase(dbPath = './data/mks-board.db') {
     for(const {board_id} of templates)db.prepare("INSERT INTO lists(id, board_id,title,position,created_at,stage) SELECT ?,?,'Daily Report',max(position)+1000,?,'daily report' FROM lists WHERE board_id=?").run(randomUUID(),board_id,new Date().toISOString(),board_id);
   });
 
+  withTransaction(db, () => {
+    ensureColumn(db, 'users', 'can_access_company_mgmt', 'INTEGER NOT NULL DEFAULT 0');
+    const hasTrigger = db.prepare('PRAGMA table_info(lists)').all().some(c => c.name === 'is_report_trigger');
+    ensureColumn(db, 'lists', 'is_report_trigger', 'INTEGER NOT NULL DEFAULT 0');
+    if (!hasTrigger) db.exec("UPDATE lists SET is_report_trigger=1 WHERE stage='daily report'");
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS company_clients (
+        id TEXT PRIMARY KEY, company_name TEXT NOT NULL, project_name TEXT NOT NULL,
+        request_date TEXT NOT NULL, pic_name TEXT NOT NULL DEFAULT '', pic_phone TEXT NOT NULL DEFAULT '',
+        pic_email TEXT NOT NULL DEFAULT '', proposal_submit_date TEXT NOT NULL DEFAULT '',
+        program_title TEXT NOT NULL DEFAULT '', program_price REAL NOT NULL DEFAULT 0 CHECK(program_price>=0),
+        deal_status TEXT NOT NULL DEFAULT 'PENDING' CHECK(deal_status IN ('PENDING','GOAL','LOST')),
+        project_status TEXT NOT NULL DEFAULT 'NOT YET' CHECK(project_status IN ('NOT YET','DONE')),
+        payment_status TEXT NOT NULL DEFAULT 'WAITING PAYMENT' CHECK(payment_status IN ('WAITING PAYMENT','PAID')),
+        payment_account TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS company_associates (
+        id TEXT PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '',
+        email TEXT NOT NULL DEFAULT '', expertise TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+      );
+    `);
+  });
   return db;
 }
 

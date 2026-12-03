@@ -1,3 +1,5 @@
+import { HomePage } from './pages/HomePage.jsx';
+import { CompanyPage } from './pages/CompanyPage.jsx';
 import { Attendance } from './pages/Attendance.jsx';
 import { ReportsPage } from './pages/ReportsPage.jsx';
 import { WorkspaceTools } from './pages/WorkspaceTools.jsx';
@@ -37,6 +39,8 @@ function RouterView() {
     return <LoginPage />;
   }
 
+  if (path === '/' || path === '/home') return <HomePage onNavigate={navigate} />;
+  if (path === '/company') return <CompanyPage onNavigate={navigate} />;
   if (path === '/attendance') return <Attendance onNavigate={navigate}/>;
   if (path === '/reports') return <ReportsPage onNavigate={navigate}/>;
   if (path === '/admin/users') {

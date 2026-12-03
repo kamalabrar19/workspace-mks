@@ -52,7 +52,7 @@ export function getBoardDetailPayload(db, boardId, currentUserId) {
 
   const lists = db
     .prepare(
-      `SELECT id, board_id, title, position, created_at
+      `SELECT id, board_id, title, position, created_at, is_report_trigger
        FROM lists
        WHERE board_id = ? AND is_archived = 0
        ORDER BY position ASC, created_at ASC`
@@ -62,6 +62,7 @@ export function getBoardDetailPayload(db, boardId, currentUserId) {
       id: l.id,
       boardId: l.board_id,
       title: l.title,
+      isReportTrigger: Boolean(l.is_report_trigger),
       position: l.position,
       createdAt: l.created_at,
     }));
@@ -142,7 +143,7 @@ export function createBoardsRouter(db, eventBus) {
           EXISTS(SELECT 1 FROM board_stars bs WHERE bs.board_id = b.id AND bs.user_id = ?) AS is_starred,
           (SELECT COUNT(*) FROM lists l WHERE l.board_id = b.id AND l.is_archived = 0) AS list_count,
           (SELECT COUNT(*) FROM cards c WHERE c.board_id = b.id AND c.is_archived = 0) AS card_count,
-          (SELECT round(avg(CASE l.stage WHEN 'in progress' THEN 50 WHEN 'done' THEN 100 WHEN 'daily report' THEN 100 ELSE 0 END)) FROM cards c JOIN lists l ON c.list_id=l.id WHERE c.board_id=b.id AND c.is_archived=0 AND l.is_archived=0) AS progress
+          (SELECT round(avg(CASE WHEN l.is_report_trigger=1 THEN 100 WHEN l.stage='in progress' THEN 50 WHEN l.stage='for review' THEN 75 WHEN l.stage IN ('done','daily report') THEN 100 ELSE 0 END)) FROM cards c JOIN lists l ON c.list_id=l.id WHERE c.board_id=b.id AND c.is_archived=0 AND l.is_archived=0) AS progress
          FROM boards b
          WHERE b.is_archived = 0
            AND (
@@ -185,17 +186,18 @@ export function createBoardsRouter(db, eventBus) {
       ensureDefaultBoardLabels(db, boardId);
 
       if (createDefaultLists) {
-        const defaults = ['To Do', 'In Progress', 'Done', 'Daily Report'];
+        const defaults = ['TO DO', 'ON PROGRESS', 'FOR REVIEW', 'COMPLETED'];
         const insertList = db.prepare(
-          `INSERT INTO lists (id, board_id, title, position, is_archived, created_at,stage)
-           VALUES (?, ?, ?, ?, 0, ?,?)`
+          `INSERT INTO lists (id, board_id, title, position, is_archived, created_at,stage,is_report_trigger)
+           VALUES (?, ?, ?, ?, 0, ?,?,?)`
         );
         defaults.forEach((listTitle, idx) => {
-          insertList.run(randomUUID(), boardId, listTitle, (idx + 1) * POSITION_STEP, now,listTitle.toLowerCase());
+          insertList.run(randomUUID(), boardId, listTitle, (idx + 1) * POSITION_STEP, now,['to do','in progress','for review','daily report'][idx],Number(idx===3));
         });
       }
     });
 
+    eventBus.broadcastBoardUpdate(boardId, { type: 'board_created' });
     const detail = getBoardDetailPayload(db, boardId, req.user.id);
     res.status(201).json(detail);
   });

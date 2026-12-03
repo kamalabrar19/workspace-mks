@@ -315,7 +315,7 @@ export function createCardsRouter(db, eventBus) {
         ).run(targetList.id, position, now, card.id);
       }
 
-      if (targetList.stage==='daily report' && targetList.id!==card.list_id) {
+      if (targetList.is_report_trigger && targetList.id!==card.list_id) {
         const id=randomUUID();
         const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date());
         const checks=formatCardDetail(db,card).checklists.flatMap(cl=>cl.items.map(i=>({text:i.text,done:i.isCompleted}))).slice(0,80);

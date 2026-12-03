@@ -9,7 +9,8 @@ export function broadcastBoardUpdate(boardId, payload = {}) {
 export function createBoardEventBus() {
   const subscribers = new Map();
 
-  function subscribe(boardId, res) {
+  function subscribe(boardId, res, authorized = () => true) {
+    activeBuses.add(bus);
     res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
     res.setHeader('Cache-Control', 'no-cache, no-transform');
     res.setHeader('Connection', 'keep-alive');
@@ -18,6 +19,7 @@ export function createBoardEventBus() {
       res.flushHeaders();
     }
 
+    res.isAuthorized = authorized;
     res.write(`event: connected\ndata: ${JSON.stringify({ boardId, ts: Date.now() })}\n\n`);
 
     if (!subscribers.has(boardId)) {
@@ -28,6 +30,7 @@ export function createBoardEventBus() {
 
     const heartbeat = setInterval(() => {
       try {
+        if (!authorized()) { res.end(); return; }
         res.write(': keepalive\n\n');
       } catch {
         clearInterval(heartbeat);
@@ -45,11 +48,13 @@ export function createBoardEventBus() {
   }
 
   function broadcast(boardId, payload = {}) {
+    if (boardId !== 'workspace') broadcast('workspace', { type: 'invalidate' });
     const set = subscribers.get(boardId);
     if (!set || set.size === 0) return;
     const msg = `event: board_update\ndata: ${JSON.stringify({ ...payload, ts: Date.now() })}\n\n`;
     for (const res of set) {
       try {
+        if (!res.isAuthorized()) { res.end(); set.delete(res); continue; }
         res.write(msg);
       } catch {
         set.delete(res);

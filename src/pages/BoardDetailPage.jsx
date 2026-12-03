@@ -174,7 +174,7 @@ export function BoardDetailPage({ boardId, onNavigate }) {
       try {
         const payload = JSON.parse(evt.data);
         if (payload.type === 'board_archived') {
-          onNavigate('/');
+          onNavigate('/boards');
           return;
         }
         loadBoard({ silent: true });
@@ -295,7 +295,7 @@ export function BoardDetailPage({ boardId, onNavigate }) {
     if (!board) return;
     try {
       await api.boards.archive(board.id);
-      onNavigate('/');
+      onNavigate('/boards');
     } catch (err) {
       setError(err.message);
     }
@@ -508,7 +508,7 @@ export function BoardDetailPage({ boardId, onNavigate }) {
             <p className="text-sm text-rose-300">{error || 'Board tidak ditemukan.'}</p>
             <button
               type="button"
-              onClick={() => onNavigate('/')}
+              onClick={() => onNavigate('/boards')}
               className="rounded-xl bg-sky-500 px-4 py-2 text-sm font-semibold text-white cursor-pointer"
             >
               Kembali ke Workingtree Areas
@@ -528,7 +528,7 @@ export function BoardDetailPage({ boardId, onNavigate }) {
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
-            onClick={() => onNavigate('/')}
+            onClick={() => onNavigate('/boards')}
             className="rounded-lg bg-white/10 p-1.5 text-white hover:bg-white/20 transition cursor-pointer"
             title="Kembali ke Workingtree Areas"
           >
@@ -735,6 +735,10 @@ export function BoardDetailPage({ boardId, onNavigate }) {
                   list={list}
                   cards={visibleCardsByList.get(list.id) || []}
                   onAddCard={handleAddCard}
+                  readOnly={user.username === 'owner'}
+                  onToggleReportTrigger={async (id, value) => {
+                    try { await api.lists.update(id, { isReportTrigger: value }); setLists(prev => prev.map(l => l.id === id ? { ...l, isReportTrigger: value } : l)); } catch (err) { setError(err.message); }
+                  }}
                   onRenameList={handleRenameList}
                   onArchiveList={handleArchiveList}
                   onOpenCard={(c) => setSelectedCardId(c.id)}

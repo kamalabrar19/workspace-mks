@@ -1,3 +1,4 @@
+import { broadcastBoardUpdate } from './events.js';
 import {readFileSync} from 'node:fs';
 import {parseEnv} from 'node:util';
 
@@ -24,5 +25,6 @@ export async function finishSummary(db,entry,data){
  try{
  const summary=await summarizeCard(data);
  db.prepare("UPDATE card_report_entries SET summary=?,source='Gemini' WHERE id=?").run(summary,entry);
+ broadcastBoardUpdate('workspace', { type: 'invalidate' });
  }catch{/* The factual local summary is already committed with the move. */}
 }

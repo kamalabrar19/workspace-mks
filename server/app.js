@@ -1,3 +1,5 @@
+import { createCompanyRouter } from './routes/company.js';
+import { createHomeRouter } from './routes/home.js';
 import { workspaceControls } from './routes/workspace.js';
 import { calendarRouter } from './routes/calendar.js';
 import { requireAuth } from './auth.js';
@@ -49,6 +51,8 @@ export function createApp(db, options = {}) {
 
   app.use('/api/auth', createAuthRouter(db, { sessionTtlHours, isSecure }));
   workspaceControls(app,db,eventBus);
+  app.use('/api/company', createCompanyRouter(db, eventBus));
+  app.use('/api/home', createHomeRouter(db, eventBus));
   app.use('/api/calendar', calendarRouter(db));
   app.use('/api/users', createUsersRouter(db));
   app.use('/api/boards', createBoardsRouter(db, eventBus));

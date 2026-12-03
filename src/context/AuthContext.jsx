@@ -30,6 +30,15 @@ export function AuthProvider({ children }) {
     refreshAuth();
   }, [refreshAuth]);
 
+  useEffect(() => {
+    if (!user?.id) return;
+    const events = new EventSource('/api/home/events');
+    const update = () => api.auth.status().then(data => setUser(data.user || null)).catch(() => {});
+    events.addEventListener('board_update', update);
+    events.addEventListener('connected', update);
+    return () => events.close();
+  }, [user?.id]);
+
   const login = useCallback(async (username, password) => {
     const data = await api.auth.login({ username, password });
     setUser(data.user);

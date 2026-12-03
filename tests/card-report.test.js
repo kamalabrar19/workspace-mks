@@ -10,7 +10,7 @@ test('stage progress and one Gemini entry per card, user and day',async t=>{
  await api('/api/auth/setup',{method:'POST',body:{username:'xangabe',displayName:'Admin',password:'password123'}});
  const {board,lists}=(await api('/api/boards',{method:'POST',body:{title:'Progress'}})).data;
  const {card}=(await api('/api/lists/'+lists[0].id+'/cards',{method:'POST',body:{title:'Desain'}})).data;
- for(const [index,expected] of [[1,50],[2,100],[3,100],[2,100],[3,100]]){
+ for(const [index,expected] of [[1,50],[2,75],[3,100],[2,75],[3,100]]){
  assert.equal((await api('/api/cards/'+card.id+'/move',{method:'PATCH',body:{targetListId:lists[index].id,targetIndex:0}})).status,200);
  assert.equal((await api('/api/boards')).data.boards.find(b=>b.id===board.id).progress,expected);
  }

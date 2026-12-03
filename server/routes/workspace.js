@@ -22,7 +22,7 @@ export function workspaceControls(app,db,eventBus){
    const user=getUserFromRequest(db,req);
    if(user?.username==='xangabe'&&user.role==='admin')return next();
    if(paused())return res.status(503).json({error:'Workspace sedang dinonaktifkan oleh super admin.'});
-   if(user?.username==='owner'&&!['GET','HEAD','OPTIONS'].includes(req.method))return res.status(403).json({error:'Owner hanya dapat memantau.'});
+   if(user?.username==='owner'&&!req.path.startsWith('/company/')&&!['GET','HEAD','OPTIONS'].includes(req.method))return res.status(403).json({error:'Owner hanya dapat memantau.'});
    next();
  });
  teamFeatures(app,db);
@@ -43,6 +43,7 @@ export function workspaceControls(app,db,eventBus){
    const metrics=req.body.metrics??{};
    if(!validMetrics(metrics))return res.status(400).json({error:'Metrik harus berupa bilangan bulat nonnegatif.'});
    db.prepare('INSERT INTO daily_reports(user_id,day,body,updated_at,metrics) VALUES(?,?,?,?,?) ON CONFLICT(user_id,day) DO UPDATE SET body=excluded.body,updated_at=excluded.updated_at,metrics=excluded.metrics').run(target,day,body.trim(),new Date().toISOString(),JSON.stringify(metrics));
+   eventBus.broadcastBoardUpdate('workspace', { type: 'invalidate' });
    res.json({ok:true});
  });
  app.use('/api/reports',reports);

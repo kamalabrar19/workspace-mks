@@ -57,6 +57,7 @@ export function createListsRouter(db, eventBus) {
         id: list.id,
         boardId: list.board_id,
         title: list.title,
+        isReportTrigger: Boolean(list.is_report_trigger),
         position: list.position,
         createdAt: list.created_at,
       },
@@ -85,6 +86,11 @@ export function createListsRouter(db, eventBus) {
       params.push(title);
     }
 
+    if (req.body?.isReportTrigger !== undefined) {
+      if (typeof req.body.isReportTrigger !== 'boolean') return res.status(400).json({ error: 'Penanda laporan harus boolean.' });
+      updates.push('is_report_trigger = ?');
+      params.push(Number(req.body.isReportTrigger));
+    }
     if (req.body?.isArchived !== undefined) {
       updates.push('is_archived = ?');
       params.push(req.body.isArchived ? 1 : 0);
@@ -108,6 +114,7 @@ export function createListsRouter(db, eventBus) {
         id: updated.id,
         boardId: updated.board_id,
         title: updated.title,
+        isReportTrigger: Boolean(updated.is_report_trigger),
         position: updated.position,
         isArchived: Boolean(updated.is_archived),
         createdAt: updated.created_at,
@@ -166,6 +173,7 @@ export function createListsRouter(db, eventBus) {
         id: updated.id,
         boardId: updated.board_id,
         title: updated.title,
+        isReportTrigger: Boolean(updated.is_report_trigger),
         position: updated.position,
         createdAt: updated.created_at,
       },

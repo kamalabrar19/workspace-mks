@@ -27,14 +27,18 @@ export function ReportsPage({onNavigate}){
  },[day,target]);
  useEffect(()=>{
   let live=true;
-  const timer=setInterval(async()=>{
+  const refresh=async()=>{
    if(document.hidden)return;
    try{
     const {rows:latest}=await request('reports?day='+day);
-    if(live)setRows(old=>old.map(r=>({...r,entries:latest.find(item=>item.id===r.id)?.entries||[]})));
+    if(live)setRows(latest);
    }catch{}
-  },10000);
-  return ()=>{live=false;clearInterval(timer)};
+  };
+  const timer=setInterval(refresh,10000);
+  const events=new EventSource('/api/home/events');
+  events.addEventListener('board_update',refresh);
+  events.addEventListener('connected',refresh);
+  return ()=>{live=false;clearInterval(timer);events.close()};
  },[day]);
  useEffect(()=>{if(superAdmin)request('system').then(d=>setPaused(d.paused)).catch(e=>setMessage(e.message))},[superAdmin]);
  async function save(e){

@@ -81,7 +81,7 @@ test('boards, lists, cards, drag-drop moves, assignees, and private visibility',
     const detail = await memberApi(`/api/boards/${boardId}`);
     assert.deepEqual(
       detail.data.lists.map((l) => l.title),
-      ['Done', 'To Do', 'In Progress', 'Daily Report']
+      ['FOR REVIEW', 'TO DO', 'ON PROGRESS', 'COMPLETED']
     );
 
     // Create a private board by admin -> member cannot see until added

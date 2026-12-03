@@ -79,6 +79,6 @@ export function Navbar({ onNavigate, currentPath, transparent = false }) {
         </button>
       </div>
     </header>
-    <nav className="workspace-tabs" aria-label="Menu workspace">{[['/', 'Workingtree Areas'], ['/reports','Daily Report'], ['/attendance','Absensi'], ['/calendar','Kalender'], ['/invoice','Invoice'], ['/letter','Kop Surat'], ['/mou','MoU']].filter(([path])=>path!=='/attendance'||['owner','xangabe','lita','ipeh','christina'].includes(user.username)).map(([path,label]) => <button key={path} aria-current={(currentPath===path || path==='/' && currentPath.startsWith('/boards/'))?'page':undefined} onClick={()=>onNavigate(path)}>{label}</button>)}</nav></>
+    <nav className="workspace-tabs" aria-label="Menu workspace">{[['/home', 'Home'], ['/boards', 'Workingtree Areas'], ...(user.canAccessCompanyMgmt ? [['/company', 'Company Management']] : []), ['/reports','Daily Report'], ['/attendance','Absensi'], ['/calendar','Kalender'], ['/invoice','Invoice'], ['/letter','Kop Surat'], ['/mou','MoU']].filter(([path])=>path!=='/attendance'||['owner','xangabe','lita','ipeh','christina'].includes(user.username)).map(([path,label]) => <button key={path} aria-current={(currentPath===path || path==='/boards' && currentPath.startsWith('/boards/'))?'page':undefined} onClick={()=>onNavigate(path)}>{label}</button>)}</nav></>
   );
 }
