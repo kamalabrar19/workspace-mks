@@ -40,7 +40,8 @@ export function createHomeRouter(db, eventBus) {
       const completed = weekly.filter(c => c.done).length;
       return { id: u.id, name: u.display_name, total: weekly.length, completed, progress: weekly.length ? Math.round(completed / weekly.length * 100) : 0 };
     });
-    res.set('Cache-Control', 'no-store').json({ today, weekStart, weekEnd, daily: mine.filter(c => c.daily), weekly: mine.filter(c => c.weekly), followUp: mine.filter(c => c.followUp), members });
+    const calendarEvents = db.prepare('SELECT id,date,start,end,name,mode FROM calendar_events WHERE date=? ORDER BY start,name').all(today).map(e=>({ id:e.id, title:e.name, date:e.date, start:e.start, end:e.end, mode:e.mode }));
+    res.set('Cache-Control' , 'no-store').json({ calendarEvents, today, weekStart, weekEnd, daily: mine.filter(c => c.daily), weekly: mine.filter(c => c.weekly), followUp: mine.filter(c => c.followUp), members });
   });
   return router;
 }

@@ -5,9 +5,9 @@ import { createApp } from '../server/app.js';
 
 // Exercise the real Express middleware, JSON parser and cookie authentication
 // using Node HTTP streams, without opening a network port.
-export async function startTestServer() {
+export async function startTestServer(options = {}) {
   const db = createDatabase(':memory:');
-  const { app, eventBus } = createApp(db);
+  const { app, eventBus } = createApp(db, options);
   return { db, app, eventBus, baseUrl: app, async close() { eventBus.closeAll(); db.close(); } };
 }
 

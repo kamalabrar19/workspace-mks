@@ -2,7 +2,7 @@ import {teamFeatures,validMetrics} from './team.js';
 import {Router} from 'express';
 import {getUserFromRequest,requireAuth} from '../auth.js';
 
-export function workspaceControls(app,db,eventBus){
+export function workspaceControls(app,db,eventBus,now){
  db.exec(`CREATE TABLE IF NOT EXISTS workspace_state(id INTEGER PRIMARY KEY CHECK(id=1),paused INTEGER NOT NULL DEFAULT 0);
  INSERT OR IGNORE INTO workspace_state(id) VALUES(1);
  CREATE TABLE IF NOT EXISTS daily_reports(user_id TEXT NOT NULL REFERENCES users(id), day TEXT NOT NULL, body TEXT NOT NULL, updated_at TEXT NOT NULL,PRIMARY KEY(user_id,day))`);
@@ -25,7 +25,7 @@ export function workspaceControls(app,db,eventBus){
    if(user?.username==='owner'&&!req.path.startsWith('/company/')&&!['GET','HEAD','OPTIONS'].includes(req.method))return res.status(403).json({error:'Owner hanya dapat memantau.'});
    next();
  });
- teamFeatures(app,db);
+ teamFeatures(app,db,eventBus,now);
  const reports=Router();
  reports.use(requireAuth(db));
  const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;

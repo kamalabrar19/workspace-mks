@@ -155,7 +155,7 @@ export function createBoardsRouter(db, eventBus) {
       )
       .all(req.user.id, Number(req.user.username === 'owner' || (req.user.username === 'xangabe' && req.user.role === 'admin')), req.user.id, req.user.id);
 
-    res.json({ boards: rows.map(formatBoardSummary) });
+    res.json({ boards: rows.map(row => ({ ...formatBoardSummary(row), canManage: req.user.username !== 'owner' && canManageBoard(db, row, req.user) })) });
   });
 
   router.post('/', (req, res) => {

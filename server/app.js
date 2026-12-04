@@ -50,10 +50,10 @@ export function createApp(db, options = {}) {
 
 
   app.use('/api/auth', createAuthRouter(db, { sessionTtlHours, isSecure }));
-  workspaceControls(app,db,eventBus);
+  workspaceControls(app,db,eventBus,options.now);
   app.use('/api/company', createCompanyRouter(db, eventBus));
   app.use('/api/home', createHomeRouter(db, eventBus));
-  app.use('/api/calendar', calendarRouter(db));
+  app.use('/api/calendar', calendarRouter(db, eventBus));
   app.use('/api/users', createUsersRouter(db));
   app.use('/api/boards', createBoardsRouter(db, eventBus));
   app.use('/api', createListsRouter(db, eventBus));

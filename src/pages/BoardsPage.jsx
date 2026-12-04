@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Globe, Kanban, Lock, Plus, Star } from 'lucide-react';
+import { Globe, Kanban, Lock, Plus, Star, Trash2 } from 'lucide-react';
 import { api } from '../api/client.js';
 import { getBoardTheme } from '../utils/themes.js';
 import { Navbar } from '../components/Navbar.jsx';
 import { CreateBoardModal } from '../components/CreateBoardModal.jsx';
 
-function BoardTile({ board, onOpen, onToggleStar }) {
+function BoardTile({ board, onOpen, onToggleStar, onArchive, busy }) {
   const theme = getBoardTheme(board.background);
 
   return (
@@ -17,6 +17,8 @@ function BoardTile({ board, onOpen, onToggleStar }) {
         <h3 className="font-bold text-white text-base leading-snug line-clamp-2 drop-shadow-xs">
           {board.title}
         </h3>
+        <div className="flex items-center gap-1">
+        {board.canManage && <button type="button" disabled={busy} aria-label={`Hapus board ${board.title}`} title="Hapus board dari daftar" className="rounded-lg p-1.5 text-rose-400 hover:bg-rose-500/15 disabled:opacity-50" onClick={e => { e.stopPropagation(); onArchive(board); }}><Trash2 className="h-4 w-4" /></button>}
         <button
           type="button"
           onClick={(e) => {
@@ -32,6 +34,7 @@ function BoardTile({ board, onOpen, onToggleStar }) {
         >
           <Star className={`h-4 w-4 ${board.isStarred ? 'fill-amber-300' : ''}`} />
         </button>
+        </div>
       </div>
 
       <div className="text-xs text-white"><div className="flex justify-between"><span>Progres pekerjaan</span><span>{board.progress||0}%</span></div><progress className="w-full h-1.5 accent-white" aria-label="Progres pekerjaan" value={board.progress||0} max="100"/></div>
@@ -60,6 +63,15 @@ export function BoardsPage({ onNavigate }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showCreate, setShowCreate] = useState(false);
+  const [archiveTarget, setArchiveTarget] = useState(null);
+  const [archiveBusy, setArchiveBusy] = useState(false);
+  async function archiveBoard() {
+    if (!archiveTarget || archiveBusy) return;
+    setArchiveBusy(true); setError('');
+    try { await api.boards.archive(archiveTarget.id); setBoards(prev => prev.filter(board => board.id !== archiveTarget.id)); setArchiveTarget(null); }
+    catch (err) { setError(err.message); setArchiveTarget(null); }
+    finally { setArchiveBusy(false); }
+  }
 
   const loadBoards = useCallback(async () => {
     setLoading(true);
@@ -148,6 +160,8 @@ export function BoardsPage({ onNavigate }) {
                       board={board}
                       onOpen={(id) => onNavigate(`/boards/${id}`)}
                       onToggleStar={handleToggleStar}
+                      onArchive={setArchiveTarget}
+                      busy={archiveBusy}
                     />
                   ))}
                 </div>
@@ -166,6 +180,8 @@ export function BoardsPage({ onNavigate }) {
                     board={board}
                     onOpen={(id) => onNavigate(`/boards/${id}`)}
                     onToggleStar={handleToggleStar}
+                      onArchive={setArchiveTarget}
+                      busy={archiveBusy}
                   />
                 ))}
 
@@ -183,6 +199,13 @@ export function BoardsPage({ onNavigate }) {
         )}
       </main>
 
+      {archiveTarget && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => !archiveBusy && setArchiveTarget(null)}>
+        <div role="dialog" aria-modal="true" aria-labelledby="archive-board-title" className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
+          <h2 id="archive-board-title" className="text-lg font-bold">Hapus board dari daftar?</h2>
+          <p className="mt-3 text-sm text-slate-400">“{archiveTarget.title}” akan diarsipkan dan tidak lagi muncul di daftar. Data board dan card tetap tersimpan.</p>
+          <div className="mt-5 flex justify-end gap-3"><button type="button" disabled={archiveBusy} onClick={() => setArchiveTarget(null)} className="rounded-xl border border-slate-700 px-4 py-2 text-sm">Batal</button><button type="button" disabled={archiveBusy} onClick={archiveBoard} className="rounded-xl bg-rose-600 px-4 py-2 text-sm text-white">{archiveBusy ? 'Memproses…' : 'Hapus dari daftar'}</button></div>
+        </div>
+      </div>}
       {showCreate && (
         <CreateBoardModal
           onClose={() => setShowCreate(false)}

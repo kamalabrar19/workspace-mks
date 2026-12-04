@@ -8,10 +8,10 @@ const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(
 const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
 
 function Calendar(){
- const [month,setMonth]=useState(new Date(2026,11,1)),[events,setEvents]=useState({}),[status,setStatus]=useState('Memuat jadwal…');
+ const [month,setMonth]=useState(new Date()),[events,setEvents]=useState({}),[status,setStatus]=useState('Memuat jadwal…');
  const [draft,setDraft]=useState(null),[busy,setBusy]=useState(false);
  async function refresh(){const r=await fetch('/api/calendar');if(!r.ok)throw Error('Jadwal gagal dimuat.');const grouped={};for(const e of await r.json())(grouped[e.date]??=[]).push(e);setEvents(grouped);setStatus('')}
- useEffect(()=>{refresh().catch(e=>setStatus(e.message))},[]);
+ useEffect(()=>{refresh().catch(e=>setStatus(e.message));const stream=new EventSource('/api/home/events');stream.addEventListener('board_update',()=>refresh().catch(e=>setStatus(e.message)));return()=>stream.close()},[]);
  function add(date){setDraft({date,start:'09:00',end:'10:00',name:'',mode:''})}
  async function submit(remove=false, target=draft){
    if(busy || (remove && !window.confirm('Hapus jadwal '+target.name+' pada '+target.date+' pukul '+target.start+'?')))return;
